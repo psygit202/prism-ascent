@@ -12,4 +12,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Force nitro on with the Netlify preset so the SSR server bundles as a Netlify Function
+  // and the deploy outputs a netlify-compatible layout.
+  nitro: {
+    preset: "netlify",
+  },
 });

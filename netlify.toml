@@ -1,0 +1,30 @@
+# Netlify deployment for TanStack Start (Vite + Nitro netlify preset)
+#
+# Build outputs:
+#   - dist/client/  → static assets (publish dir)
+#   - dist/server/  → SSR function tree; main.mjs is the Netlify Function entry
+#
+# Every non-static request falls through to the `main` function, which renders
+# the page via TanStack Start's SSR. Static files in dist/client/ (assets, mp4s,
+# images) are served directly by the CDN.
+
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+  functions = "dist/server"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+
+[functions]
+  # Bundle the function with esbuild and include the full nitro server tree
+  # (chunks, libs, ssr modules) alongside the main entry.
+  node_bundler = "esbuild"
+  included_files = ["dist/server/**"]
+
+# Fallback: any path not matching a static asset routes to the SSR function.
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/main"
+  status = 200
