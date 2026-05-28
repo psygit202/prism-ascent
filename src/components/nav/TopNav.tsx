@@ -1,30 +1,49 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MagneticButton } from "@/components/MagneticButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 const NAV = [
-  { to: "/how-it-works", label: "How It Works" },
-  { to: "/ranks", label: "Ranks" },
-  { to: "/for-creators", label: "Creators" },
-  { to: "/for-brands", label: "Brands" },
-  { to: "/why-now", label: "Why Now" },
-  { to: "/manifesto", label: "Manifesto" },
+  { href: "#product", label: "Product" },
+  { href: "#how", label: "How" },
+  { href: "#ladder", label: "Ladder" },
+  { href: "#team", label: "Team" },
+  { href: "#careers", label: "Careers" },
+  { href: "#contact", label: "Contact" },
 ] as const;
 
 export function TopNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const [active, setActive] = useState<string>("");
 
-  useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 12);
     fn();
     window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
   }, []);
+
+  // Active section tracking via IntersectionObserver
+  useEffect(() => {
+    const sections = NAV.map((n) => document.getElementById(n.href.slice(1))).filter(Boolean) as HTMLElement[];
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive("#" + visible.target.id);
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  // Close mobile menu when a link is clicked
+  const closeMenu = () => setOpen(false);
 
   return (
     <header
@@ -40,32 +59,32 @@ export function TopNav() {
 
         <nav className="hidden lg:flex items-center gap-1">
           {NAV.map((item) => {
-            const active = path === item.to;
+            const isActive = active === item.href;
             return (
-              <Link
-                key={item.to}
-                to={item.to}
+              <a
+                key={item.href}
+                href={item.href}
                 className="relative px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                {active && (
+                {isActive && (
                   <motion.span
                     layoutId="nav-active"
                     className="absolute inset-0 rounded-full bg-surface-elevated"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-                <span className={`relative ${active ? "text-foreground" : ""}`}>{item.label}</span>
-              </Link>
+                <span className={`relative ${isActive ? "text-foreground" : ""}`}>{item.label}</span>
+              </a>
             );
           })}
         </nav>
 
         <div className="hidden lg:block">
-          <Link to="/ranks" className="inline-block">
+          <a href="#contact" className="inline-block">
             <MagneticButton variant="primary" className="!px-5 !py-2.5 !text-sm">
-              Claim your rank →
+              Get in touch →
             </MagneticButton>
-          </Link>
+          </a>
         </div>
 
         <button
@@ -92,19 +111,20 @@ export function TopNav() {
           >
             <div className="px-6 py-6 flex flex-col gap-1">
               {NAV.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={closeMenu}
                   className="py-3 text-xl font-display tracking-tight border-b border-border last:border-0"
                 >
                   {item.label}
-                </Link>
+                </a>
               ))}
-              <Link to="/ranks" className="mt-6 inline-block self-start">
+              <a href="#contact" onClick={closeMenu} className="mt-6 inline-block self-start">
                 <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background font-medium">
-                  Claim your rank →
+                  Get in touch →
                 </span>
-              </Link>
+              </a>
             </div>
           </motion.div>
         )}

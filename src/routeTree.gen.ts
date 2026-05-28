@@ -9,44 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WhyNowRouteImport } from './routes/why-now'
-import { Route as RanksRouteImport } from './routes/ranks'
-import { Route as ManifestoRouteImport } from './routes/manifesto'
-import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as ForCreatorsRouteImport } from './routes/for-creators'
-import { Route as ForBrandsRouteImport } from './routes/for-brands'
 import { Route as IndexRouteImport } from './routes/index'
 
-const WhyNowRoute = WhyNowRouteImport.update({
-  id: '/why-now',
-  path: '/why-now',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RanksRoute = RanksRouteImport.update({
-  id: '/ranks',
-  path: '/ranks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManifestoRoute = ManifestoRouteImport.update({
-  id: '/manifesto',
-  path: '/manifesto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowItWorksRoute = HowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForCreatorsRoute = ForCreatorsRouteImport.update({
-  id: '/for-creators',
-  path: '/for-creators',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForBrandsRoute = ForBrandsRouteImport.update({
-  id: '/for-brands',
-  path: '/for-brands',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -55,116 +19,28 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/for-brands': typeof ForBrandsRoute
-  '/for-creators': typeof ForCreatorsRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/manifesto': typeof ManifestoRoute
-  '/ranks': typeof RanksRoute
-  '/why-now': typeof WhyNowRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/for-brands': typeof ForBrandsRoute
-  '/for-creators': typeof ForCreatorsRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/manifesto': typeof ManifestoRoute
-  '/ranks': typeof RanksRoute
-  '/why-now': typeof WhyNowRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/for-brands': typeof ForBrandsRoute
-  '/for-creators': typeof ForCreatorsRoute
-  '/how-it-works': typeof HowItWorksRoute
-  '/manifesto': typeof ManifestoRoute
-  '/ranks': typeof RanksRoute
-  '/why-now': typeof WhyNowRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/for-brands'
-    | '/for-creators'
-    | '/how-it-works'
-    | '/manifesto'
-    | '/ranks'
-    | '/why-now'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/for-brands'
-    | '/for-creators'
-    | '/how-it-works'
-    | '/manifesto'
-    | '/ranks'
-    | '/why-now'
-  id:
-    | '__root__'
-    | '/'
-    | '/for-brands'
-    | '/for-creators'
-    | '/how-it-works'
-    | '/manifesto'
-    | '/ranks'
-    | '/why-now'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ForBrandsRoute: typeof ForBrandsRoute
-  ForCreatorsRoute: typeof ForCreatorsRoute
-  HowItWorksRoute: typeof HowItWorksRoute
-  ManifestoRoute: typeof ManifestoRoute
-  RanksRoute: typeof RanksRoute
-  WhyNowRoute: typeof WhyNowRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/why-now': {
-      id: '/why-now'
-      path: '/why-now'
-      fullPath: '/why-now'
-      preLoaderRoute: typeof WhyNowRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ranks': {
-      id: '/ranks'
-      path: '/ranks'
-      fullPath: '/ranks'
-      preLoaderRoute: typeof RanksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manifesto': {
-      id: '/manifesto'
-      path: '/manifesto'
-      fullPath: '/manifesto'
-      preLoaderRoute: typeof ManifestoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-it-works': {
-      id: '/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/how-it-works'
-      preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-creators': {
-      id: '/for-creators'
-      path: '/for-creators'
-      fullPath: '/for-creators'
-      preLoaderRoute: typeof ForCreatorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-brands': {
-      id: '/for-brands'
-      path: '/for-brands'
-      fullPath: '/for-brands'
-      preLoaderRoute: typeof ForBrandsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -177,13 +53,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ForBrandsRoute: ForBrandsRoute,
-  ForCreatorsRoute: ForCreatorsRoute,
-  HowItWorksRoute: HowItWorksRoute,
-  ManifestoRoute: ManifestoRoute,
-  RanksRoute: RanksRoute,
-  WhyNowRoute: WhyNowRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
